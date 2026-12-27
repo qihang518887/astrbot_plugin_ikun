@@ -1,0 +1,151 @@
+{
+    "song_limit": {
+        "description": "搜索歌曲数量限制",
+        "hint": "最多 20 首，每页 5 首。翻页不会重新搜索。",
+        "type": "int",
+        "slider": {
+            "min": 1,
+            "max": 20,
+            "step": 1
+        },
+        "default": 10
+    },
+    "select_mode": {
+        "description": "选择模式",
+        "hint": "此配置决定搜索歌曲的展示方法。单曲模式默认选取第一首歌曲",
+        "type": "string",
+        "options": [
+            "image",
+            "text",
+            "single"
+        ],
+        "labels": [
+            "图片列表（失败回退文本）",
+            "文本模式",
+            "单曲模式"
+        ],
+        "default": "image"
+    },
+    "send_modes": {
+        "description": "发送模式",
+        "hint": "依次尝试，语音和文件需要扩展，文本仅展示歌曲信息。",
+        "type": "list",
+        "options": [
+            "record(语音模式)",
+            "file(文件模式)",
+            "text(文本模式)"
+        ],
+        "default": [
+            "record(语音模式)",
+            "file(文件模式)",
+            "text(文本模式)"
+        ]
+    },
+    "record_supported": {
+        "description": "支持发语音的消息平台",
+        "hint": "此配置定义哪些消息平台支持发送语音消息，不支持的平台发送歌曲时将不采用语音模式",
+        "type": "list",
+        "options": [
+            "aiocqhttp",
+            "dingtalk",
+            "discord",
+            "kook",
+            "lark",
+            "line",
+            "misskey",
+            "qq_official",
+            "qq_official_webhook",
+            "satori",
+            "telegram",
+            "webchat",
+            "wecom",
+            "wecom_ai_bot",
+            "weixin_oc"
+        ],
+        "default": [
+            "aiocqhttp",
+            "dingtalk",
+            "lark",
+            "line",
+            "qq_official",
+            "qq_official_webhook",
+            "satori",
+            "telegram",
+            "webchat",
+            "wecom"
+        ]
+    },
+    "file_supported": {
+        "description": "支持发文件的消息平台",
+        "hint": "此配置定义哪些消息平台支持发送文件消息，不支持的平台发送歌曲时将不采用文件模式",
+        "type": "list",
+        "options": [
+            "aiocqhttp",
+            "dingtalk",
+            "discord",
+            "kook",
+            "lark",
+            "line",
+            "misskey",
+            "qq_official",
+            "qq_official_webhook",
+            "satori",
+            "telegram",
+            "webchat",
+            "wecom",
+            "wecom_ai_bot",
+            "weixin_oc"
+        ],
+        "default": [
+            "aiocqhttp",
+            "discord",
+            "dingtalk",
+            "lark",
+            "line",
+            "misskey",
+            "qq_official",
+            "qq_official_webhook",
+            "satori",
+            "telegram",
+            "webchat",
+            "weixin_oc"
+        ]
+    },
+    "proxy": {
+        "description": "代理地址",
+        "hint": "如 http://127.0.0.1:7890，留空则直连。作用于网络请求时",
+        "type": "string",
+        "default": ""
+    },
+    "timeout": {
+        "description": "点歌操作的超时时长（秒）",
+        "hint": "点歌时用户在此时间内没有进行操作则自动取消点歌",
+        "type": "int",
+        "slider": {
+            "min": 30,
+            "max": 300,
+            "step": 10
+        },
+        "default": 30
+    },
+    "timeout_recall": {
+        "description": "撤回选歌消息",
+        "hint": "达到超时时长后，撤回之前发送的选歌消息 (仅 aiocqhttp 平台支持)",
+        "type": "bool",
+        "default": true
+    },
+    "provider_order": {
+        "description": "解析器优先级（插件名）",
+        "hint": "留空自动发现，按插件名排序；填写后仅使用列表中的扩展，按填写顺序尝试。",
+        "type": "list",
+        "default": []
+    },
+    "provider_timeout": {
+        "description": "单个解析器超时（秒）",
+        "type": "int", "slider": {"min": 1, "max": 60, "step": 1}, "default": 15
+    },
+    "quality_tx": {"description":"QQ 音乐偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires","atmos","atmos_plus","master"], "default":"auto"},
+    "quality_wy": {"description":"网易云偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires","atmos","master"], "default":"auto"},
+    "quality_kg": {"description":"酷狗偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires","atmos","master"], "default":"auto"},
+    "quality_kw": {"description":"酷我偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires"], "default":"auto"}
+}

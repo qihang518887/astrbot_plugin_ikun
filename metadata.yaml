@@ -2,6 +2,6 @@ name: astrbot_plugin_ikun
 display_name: 多平台点歌
 desc: 指定平台搜索、图片分页选曲和自然语言点歌，可通过独立扩展发送授权音频。
 help: "发送 点歌帮助 查看用法，或发送 wy 歌名 搜索网易云音乐。"
-version: v2.3.2
+version: v2.3.3
 author: ikunshare
 repo: https://github.com/qihang518887/astrbot_plugin_ikun

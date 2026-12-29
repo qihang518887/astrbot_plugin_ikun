@@ -99,6 +99,18 @@ async def run():
     )
     resolve.assert_awaited_once()
     assert resolve.await_args.args[0]["quality"] == "320k"
+    assert "record_supported" not in schema and "file_supported" not in schema
+    options.update(record_supported=["aiocqhttp"], file_supported=["aiocqhttp"])
+    for platform in ("qq_official", "qq_official_webhook"):
+        event.get_platform_name = lambda name=platform: name
+        event.chain_result = list
+        event.send = AsyncMock(side_effect=[None, RuntimeError("fixture"), None])
+        official = MusicSender(cfg)
+        official.providers.resolve = AsyncMock(return_value=ROOT / "fixture.wav")
+        assert await official.send_song(event, sample, ["record"]) == "record"
+        assert await official.send_song(event, sample, ["record", "file"]) == "file"
+        assert official.providers.resolve.await_count == 2
+        assert official.providers.resolve.await_args.args[1] == ["record", "file"]
     context.get_all_stars = list
     options["quality_tx"] = "auto"
     options["send_modes"] = ["text(文本模式)"]
@@ -147,7 +159,6 @@ async def run():
         assert "kw-6" in await reply("1 文本")
         assert not selections.pending
         assert all(p.fetch_songs.await_count == 2 for p in players.values())
-        options["record_supported"] = ["test"]
         options["send_modes"] = ["record", "file", "text"]
         await reply("kg A")
         await reply("下页")

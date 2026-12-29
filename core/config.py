@@ -85,8 +85,6 @@ class PluginConfig(ConfigNode):
     song_limit: int
     select_mode: str
     send_modes: list[str]
-    record_supported: list[str]
-    file_supported: list[str]
     proxy: str
     timeout: int
     timeout_recall: bool

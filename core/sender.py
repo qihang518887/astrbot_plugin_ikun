@@ -117,16 +117,10 @@ class MusicSender:
             return await self._send(event, song, modes, retry)
 
     async def _send(self, event, song, modes, retry):
-        platform = event.get_platform_name()
-        supported = {
-            "record": platform in self.cfg.record_supported,
-            "file": platform in self.cfg.file_supported,
-            "text": True,
-        }
         order = modes if modes is not None else self.cfg.real_send_modes
         fallback = bool(order and order[0] in ("record", "file"))
         hint = "\n可在原列表重新选歌或换一种发送方式。" if retry else ""
-        targets = [mode for mode in order if supported.get(mode)]
+        targets = [mode for mode in order if mode in ("record", "file", "text")]
         audio_modes = [mode for mode in targets if mode != "text"]
         path = None
         attempted = False
@@ -158,7 +152,7 @@ class MusicSender:
                 continue
             return mode
         if not targets:
-            reason = "当前消息平台不支持所选发送方式。"
+            reason = "未配置有效的发送方式。"
         elif attempted and path is None:
             reason = "没有匹配的音频，请检查解析扩展是否已启用并配置。"
         else:

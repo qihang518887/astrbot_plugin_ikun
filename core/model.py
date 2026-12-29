@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def duration_ms(value, *, seconds: bool = True) -> int | None:
@@ -51,6 +51,9 @@ class Song:
 
     album: str | None = None
     """专辑名"""
+
+    tiers: dict[str, bool] = field(default_factory=dict)
+    """搜索结果中的音质档位，不代表播放权或商用授权。"""
 
     @property
     def platform_label(self) -> str:

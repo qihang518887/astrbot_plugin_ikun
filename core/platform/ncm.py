@@ -1,6 +1,7 @@
 from typing import ClassVar
 
 from ..model import Platform, Song, artist_names, duration_ms
+from ..quality import netease_tiers
 from .base import BaseMusicPlayer, SearchError, cover_url, search_rows
 
 
@@ -45,6 +46,7 @@ class NetEaseMusic(BaseMusicPlayer):
                     album=album.get("name"),
                     cover_url=cover_url(album.get("picUrl")),
                     source="wy",
+                    tiers=netease_tiers(item),
                 )
             )
         if rows and not songs:

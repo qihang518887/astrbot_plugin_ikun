@@ -144,8 +144,24 @@
         "description": "单个解析器超时（秒）",
         "type": "int", "slider": {"min": 1, "max": 60, "step": 1}, "default": 15
     },
-    "quality_tx": {"description":"QQ 音乐偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires","atmos","atmos_plus","master"], "default":"auto"},
-    "quality_wy": {"description":"网易云偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires","atmos","master"], "default":"auto"},
-    "quality_kg": {"description":"酷狗偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires","atmos","master"], "default":"auto"},
-    "quality_kw": {"description":"酷我偏好音质", "type":"string", "options":["auto","128k","320k","flac","flac24bit","hires"], "default":"auto"}
+    "quality_tx": {
+        "description": "QQ 音乐偏好音质", "type": "string", "default": "auto",
+        "options": ["auto", "128k", "320k", "flac", "hires"],
+        "labels": ["自动选择", "标准音质（128k）", "高品质（320k）", "无损音质（FLAC）", "高解析度（Hi-Res）"]
+    },
+    "quality_wy": {
+        "description": "网易云偏好音质", "type": "string", "default": "auto",
+        "options": ["auto", "128k", "320k", "flac", "hires"],
+        "labels": ["自动选择", "标准音质（128k）", "高品质（320k）", "无损音质（FLAC）", "高解析度（Hi-Res）"]
+    },
+    "quality_kg": {
+        "description": "酷狗偏好音质", "type": "string", "default": "auto",
+        "options": ["auto", "128k", "320k", "flac", "hires"],
+        "labels": ["自动选择", "标准音质（128k）", "高品质（320k）", "无损音质（FLAC）", "高解析度（Hi-Res）"]
+    },
+    "quality_kw": {
+        "description": "酷我偏好音质", "type": "string", "default": "auto",
+        "options": ["auto", "128k", "320k", "flac", "hires"],
+        "labels": ["自动选择", "标准音质（128k）", "高品质（320k）", "无损音质（FLAC）", "高解析度（Hi-Res）"]
+    }
 }

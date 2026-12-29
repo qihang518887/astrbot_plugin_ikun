@@ -2,6 +2,7 @@ from typing import ClassVar
 
 from ..config import PluginConfig
 from ..model import Platform, Song, duration_ms
+from ..quality import kuwo_tiers
 from .base import BaseMusicPlayer, SearchError, cover_url, search_rows
 
 
@@ -75,6 +76,7 @@ class KuwoMusic(BaseMusicPlayer):
                         s.get("albumpic") or s.get("pic") or s.get("hts_MVPIC")
                     ),
                     source="kw",
+                    tiers=kuwo_tiers(s),
                 )
             )
 

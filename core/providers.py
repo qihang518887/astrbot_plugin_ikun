@@ -8,6 +8,7 @@ from astrbot.core.utils.astrbot_path import get_astrbot_plugin_data_path
 
 from .config import PluginConfig
 from .model import Song
+from .quality import select_quality
 
 
 def _audio_path(name: str, result: str) -> Path:
@@ -95,6 +96,10 @@ class Providers:
         return "\n".join(lines)
 
     async def resolve(self, song: Song, modes: list[str], allowed) -> Path | None:
+        if not modes:
+            return None
+        preference = getattr(self.cfg, f"quality_{song.source}", None) or "auto"
+        quality = select_quality(preference, modes[0], song.tiers)
         for name in self._order(self._active(allowed)):
             provider = self._active(allowed).get(name)
             if provider is None:
@@ -113,8 +118,7 @@ class Providers:
                     "name": song.name,
                     "artists": song.artists,
                     "modes": list(modes),
-                    "quality": getattr(self.cfg, f"quality_{song.source}", None)
-                    or "auto",
+                    "quality": quality,
                 }
                 result = await asyncio.wait_for(
                     provider.ikun_resolve(request), timeout=self.cfg.provider_timeout

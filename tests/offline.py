@@ -16,6 +16,13 @@ async def run():
     from core.config import PluginConfig
     from core.model import Song
     from core.platform.base import SearchError
+    from core.quality import (
+        kugou_tiers,
+        kuwo_tiers,
+        netease_tiers,
+        qq_tiers,
+        select_quality,
+    )
     from core.selections import Selections
     from core.sender import MusicSender
 
@@ -24,15 +31,84 @@ async def run():
     options["select_mode"] = "text"
     context = SimpleNamespace(get_all_stars=list)
     cfg = PluginConfig(options, context)
+    tiers = qq_tiers(
+        {"size_hires": 9, "size_flac": 0, "size_320mp3": 4, "size_128mp3": 1}
+    )
+    assert select_quality("flac", "file", tiers) == "320k"
+    assert select_quality("auto", "file", tiers) == "hires"
+    assert select_quality("auto", "record", tiers) == "320k"
+    for source in ("wy", "tx", "kg", "kw"):
+        setting = schema[f"quality_{source}"]
+        expected = ["auto", "128k", "320k", "flac", "hires"]
+        assert setting["options"] == expected
+        assert len(setting["labels"]) == len(expected)
+    assert select_quality("obsolete", "record", tiers) == "320k"
+    for entry, expected_tier in (
+        ("level:ff,bitrate:2000,format:flac", "flac"),
+        ("level:p,bitrate:320,format:mp3", "320k"),
+        ("level:h,bitrate:128,format:mp3", "128k"),
+        ("level:hires,format:flac", "hires"),
+    ):
+        kw = kuwo_tiers({"MINFO": entry})
+        assert select_quality("hires", "file", kw) == expected_tier
+        assert select_quality("auto", "file", kw) == expected_tier
+    assert select_quality("hires", "file", kuwo_tiers({})) == "hires"
+    for level, expected in (
+        ("lossless", "flac"),
+        ("exhigh", "320k"),
+        ("standard", "128k"),
+    ):
+        limited = netease_tiers({"privilege": {"maxBrLevel": level}})
+        assert select_quality("hires", "file", limited) == expected
+    assert (
+        select_quality("hires", "file", netease_tiers({"h": {"br": 320000}})) == "hires"
+    )
+    assert select_quality("flac", "file", qq_tiers({"size_320mp3": 1})) == "flac"
+    assert select_quality("320k", "record", {"320k": False, "flac": True}) == "320k"
+    assert select_quality("auto", "file", {}) == "auto"
+    assert netease_tiers({"h": {"br": 320000}, "sq": None}) == {
+        "320k": True,
+        "flac": False,
+    }
+    assert kugou_tiers({"SQExtName": "flac", "SQFileSize": "9"}) == {"flac": True}
+    assert kuwo_tiers({"MINFO": "bitrate:128,format:mp3;bitrate:300,format:ogg"}) == {
+        "hires": False,
+        "128k": True,
+        "320k": False,
+        "flac": False,
+    }
+    # A refusal must not trigger another request at a different quality.
+    resolve = AsyncMock(return_value=None)
+    provider = SimpleNamespace(ikun_provider_version=1, ikun_resolve=resolve)
+    context.get_all_stars = lambda: [
+        SimpleNamespace(name="test", activated=True, star_cls=provider)
+    ]
+    options["quality_tx"] = "flac"
+    sample = Song("demo", source="tx", tiers=tiers)
+    event = SimpleNamespace(
+        get_platform_name=lambda: "aiocqhttp",
+        plugins_name=None,
+        send=AsyncMock(),
+        plain_result=str,
+    )
+    sender = MusicSender(cfg)
+    assert await sender.send_song(event, sample, ["text"]) == "text"
+    resolve.assert_not_awaited()
+    assert (
+        await sender.send_song(event, sample, ["record", "file", "text"]) == "fallback"
+    )
+    resolve.assert_awaited_once()
+    assert resolve.await_args.args[0]["quality"] == "320k"
+    context.get_all_stars = list
+    options["quality_tx"] = "auto"
     options["send_modes"] = ["text(文本模式)"]
     assert cfg.real_send_modes == ["text"]
     players = {}
     for cmd, source in (("wy", "wy"), ("qq", "tx"), ("kg", "kg"), ("kw", "kw")):
-        songs = [
-            Song(str(i), name=f"{source}-{i}", source=source) for i in range(1, 8)
-        ]
+        songs = [Song(str(i), name=f"{source}-{i}", source=source) for i in range(1, 8)]
         players[cmd] = SimpleNamespace(
-            platform=SimpleNamespace(display_name=source), fetch_songs=AsyncMock(return_value=songs)
+            platform=SimpleNamespace(display_name=source),
+            fetch_songs=AsyncMock(return_value=songs),
         )
     selections = Selections(MusicSender(cfg))
 
@@ -101,9 +177,7 @@ async def run():
         assert not selections.pending
     finally:
         await selections.close()
-    print(
-        "PASS: platform isolation, retry, expiry, paging, account and user scope"
-    )
+    print("PASS: platform isolation, retry, expiry, paging, account and user scope")
 
 
 if __name__ == "__main__":

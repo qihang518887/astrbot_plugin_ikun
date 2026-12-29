@@ -2,6 +2,7 @@ from typing import ClassVar
 
 from ..config import PluginConfig
 from ..model import Platform, Song, artist_names, duration_ms
+from ..quality import kugou_tiers
 from .base import BaseMusicPlayer, SearchError, cover_url, search_rows
 
 
@@ -78,6 +79,7 @@ class KuGouMusic(BaseMusicPlayer):
                     if isinstance(cover, str)
                     else None,
                     source="kg",
+                    tiers=kugou_tiers(s),
                     file_hash=file_hash,
                 )
             )

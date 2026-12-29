@@ -4,6 +4,7 @@ from typing import ClassVar
 from ..config import PluginConfig
 from ..model import Platform, Song, artist_names, duration_ms
 from ..qq_sign import build_search_data, get_sign
+from ..quality import qq_tiers
 from .base import BaseMusicPlayer, SearchError, search_rows
 
 
@@ -88,6 +89,7 @@ class QQMusic(BaseMusicPlayer):
                     album=album.get("title") or album.get("name") or s.get("albumname"),
                     cover_url=cover_url,
                     source="tx",
+                    tiers=qq_tiers(s.get("file")),
                 )
             )
 
